@@ -1,4 +1,4 @@
-# MoCoGAN — Extended: 256×256 + Conditional SPADE Generation
+# MoCoGAN Extended: 256x256 + Conditional SPADE Generation
 
 An extended PyTorch implementation of **MoCoGAN** (Motion and Content Decomposed GAN for video generation), forked from [DLHacks/mocogan](https://github.com/DLHacks/mocogan.git).
 
@@ -12,7 +12,7 @@ An extended PyTorch implementation of **MoCoGAN** (Motion and Content Decomposed
 
 This project is part of a research initiative on **synthetic aerial traffic video generation**, developed under the guidance of **Prof. Madhumita Paul**.
 
-The input data consists of **aerial (bird's-eye view) footage of road intersections and corridors** — the kind captured by drones or fixed overhead cameras. The goal is to generate realistic synthetic versions of such videos to support downstream **traffic analysis** tasks: vehicle counting, density estimation, and — most importantly — **traffic flow analysis** (understanding how vehicles move collectively through a scene over time).
+The input data consists of **aerial (bird's-eye view) footage of road intersections and corridors**, the kind captured by drones or fixed overhead cameras. The goal is to generate realistic synthetic versions of such videos to support downstream **traffic analysis** tasks: vehicle counting, density estimation, and most importantly, **traffic flow analysis** (understanding how vehicles move collectively through a scene over time).
 
 Collecting sufficient real aerial footage with ground-truth annotations is costly. Synthetic generation provides a scalable way to produce diverse, labelled data.
 
@@ -20,8 +20,8 @@ Collecting sufficient real aerial footage with ground-truth annotations is costl
 
 MoCoGAN's content/motion factorisation maps naturally onto the aerial traffic domain:
 
-- **Content vector $z_C$** encodes the static scene — the road geometry, lane markings, background texture. In an aerial view this is largely fixed within a clip.
-- **Motion vector $z_M^t$** (evolved frame-by-frame by the GRU) encodes vehicle movement — how the traffic flows across the scene over time.
+- **Content vector $z_C$** encodes the static scene: the road geometry, lane markings, background texture. In an aerial view this is largely fixed within a clip.
+- **Motion vector $z_M^t$** (evolved frame-by-frame by the GRU) encodes vehicle movement: how the traffic flows across the scene over time.
 
 This separation means the model can generate clips where the road layout stays consistent while the vehicle motion varies, which is exactly what is needed to synthesise diverse traffic flow scenarios over the same intersection.
 
@@ -35,7 +35,7 @@ The conditional variant (`train_spade.py`) accepts a **road segmentation mask** 
 2. The spatially-adaptive $\gamma$ and $\beta$ maps steer motion to follow lane structure rather than appearing anywhere in the frame.
 3. Both discriminators also receive the mask, so they penalise generated vehicles that appear off-road.
 
-The result is a model that generates aerial traffic flow videos that are geometrically grounded in the road layout — useful for augmenting flow analysis datasets with controlled, varied traffic conditions.
+The result is a model that generates aerial traffic flow videos that are geometrically grounded in the road layout, useful for augmenting flow analysis datasets with controlled, varied traffic conditions.
 
 ---
 
@@ -64,7 +64,7 @@ mocogan/
 ├── spade_model.py      # SPADE-extended discriminators, Generator_I_SPADE, GRU
 ├── train2.py           # ✅ Standard MoCoGAN training (use this)
 ├── train_spade.py      # ✅ Conditional MoCoGAN-SPADE training
-├── train.py            # ⚠️  Legacy script (requires skvideo — not recommended)
+├── train.py            # ⚠️  Legacy script (requires skvideo, not recommended)
 ├── resize.py           # Preprocessing: resize raw videos → 256×256 MP4
 ├── requirements.txt
 ├── raw_data/           # Place original action videos here (gitignored)
@@ -157,14 +157,14 @@ Same arguments as above. Additionally:
 
 | Module | Role |
 |---|---|
-| `GRU` | Motion encoder — maps a random seed to a T-frame motion trajectory $\{z_M^t\}$ |
-| `Generator_I` | Image generator — maps $(z_M^t \| z_C)$ to a 256×256 RGB frame |
+| `GRU` | Motion encoder: maps a random seed to a T-frame motion trajectory $\{z_M^t\}$ |
+| `Generator_I` | Image generator: maps $(z_M^t \| z_C)$ to a 256x256 RGB frame |
 | `Discriminator_I` | Image-level realism discriminator (PatchGAN-style) |
 | `Discriminator_V` | Video-level temporal coherence discriminator (3-D conv) |
 
 The latent space factorises as $z = [z_C \| z_M^t]$ where:
-- $z_C \in \mathbb{R}^{50}$ — **content** vector, constant across all frames of a clip.
-- $z_M^t \in \mathbb{R}^{10}$ — **motion** vector, evolves frame-by-frame via the GRU.
+- $z_C \in \mathbb{R}^{50}$: **content** vector, constant across all frames of a clip.
+- $z_M^t \in \mathbb{R}^{10}$: **motion** vector, evolves frame-by-frame via the GRU.
 
 ### SPADE models (`spade_model.py`)
 
