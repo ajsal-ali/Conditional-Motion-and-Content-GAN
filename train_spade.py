@@ -308,11 +308,11 @@ for epoch in range(1, n_iter + 1):
         sample_video = fake_videos[0].detach().cpu().numpy()
         sample_video = sample_video.transpose(1, 0, 2, 3)
         save_video(sample_video, epoch)
-       # Also save the corresponding mask video for the first sample in the batch
-       sample_mask = real_masks[0].detach().cpu().numpy()  # shape: (1, T, H, W)
-       sample_mask = sample_mask.squeeze(0)               # now (T, H, W)
-       sample_mask = sample_mask[:, None, :, :]            # reshape back to (T, 1, H, W)
-       save_mask_video(sample_mask, epoch)
+        # Also save the corresponding mask video for the first sample in the batch
+        sample_mask = real_masks[0].detach().cpu().numpy()  # shape: (1, T, H, W)
+        sample_mask = sample_mask.squeeze(0)               # now (T, H, W)
+        sample_mask = sample_mask[:, None, :, :]            # reshape back to (T, 1, H, W)
+        save_mask_video(sample_mask, epoch)
 
     if epoch % 10000 == 0:
         checkpoint(dis_i, optim_Di, epoch)
