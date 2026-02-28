@@ -8,6 +8,37 @@ An extended PyTorch implementation of **MoCoGAN** (Motion and Content Decomposed
 
 ---
 
+## Motivation
+
+This project is part of a research initiative on **synthetic aerial traffic video generation**, developed under the guidance of **Prof. Madhumita Paul**.
+
+The input data consists of **aerial (bird's-eye view) footage of road intersections and corridors** — the kind captured by drones or fixed overhead cameras. The goal is to generate realistic synthetic versions of such videos to support downstream **traffic analysis** tasks: vehicle counting, density estimation, and — most importantly — **traffic flow analysis** (understanding how vehicles move collectively through a scene over time).
+
+Collecting sufficient real aerial footage with ground-truth annotations is costly. Synthetic generation provides a scalable way to produce diverse, labelled data.
+
+### Why MoCoGAN?
+
+MoCoGAN's content/motion factorisation maps naturally onto the aerial traffic domain:
+
+- **Content vector $z_C$** encodes the static scene — the road geometry, lane markings, background texture. In an aerial view this is largely fixed within a clip.
+- **Motion vector $z_M^t$** (evolved frame-by-frame by the GRU) encodes vehicle movement — how the traffic flows across the scene over time.
+
+This separation means the model can generate clips where the road layout stays consistent while the vehicle motion varies, which is exactly what is needed to synthesise diverse traffic flow scenarios over the same intersection.
+
+### Why SPADE conditioning?
+
+From an aerial perspective the road mask is a strong structural prior: vehicles appear *on* the road, their trajectories follow lane directions, and flow patterns are dictated by the intersection geometry.
+
+The conditional variant (`train_spade.py`) accepts a **road segmentation mask** (a binary overhead mask marking drivable area) and injects it into the generator at every scale via [SPADE normalization](https://arxiv.org/abs/1903.07291). This means:
+
+1. The generator knows *where the road is* spatially at every resolution, biasing vehicle synthesis onto drivable regions.
+2. The spatially-adaptive $\gamma$ and $\beta$ maps steer motion to follow lane structure rather than appearing anywhere in the frame.
+3. Both discriminators also receive the mask, so they penalise generated vehicles that appear off-road.
+
+The result is a model that generates aerial traffic flow videos that are geometrically grounded in the road layout — useful for augmenting flow analysis datasets with controlled, varied traffic conditions.
+
+---
+
 ## What Was Extended
 
 | Feature | Original (DLHacks) | This Fork |
